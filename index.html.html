@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KillyFiles · Anonymer 1:1 Safe-Space Chat</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pacifico (Neon Script wie im Logo), JetBrains Mono (Akten-IDs), Plus Jakarta Sans (Chat-Text) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            neonPink: '#ff2a7e',
+            neonCyan: '#00f5e9',
+            neonViolet: '#c44dff',
+            neonGreen: '#39ff14',
+            brickDark: '#08080c',
+            glassDark: 'rgba(11, 11, 16, 0.86)',
+          },
+          fontFamily: {
+            neon: ['"Pacifico"', 'cursive'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --pink: #ff2a7e;
+      --cyan: #00f5e9;
+      --violet: #c44dff;
+      --green: #39ff14;
+      --bg: #08080c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Realistische dunkle Backsteinmauer mit CSS-Muster & Bokeh-Lichtern */
+    .brick-wall {
+      background-color: #08080c;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 42, 126, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 42% 16%, rgba(0, 245, 233, 0.11) 0%, transparent 36%),
+        radial-gradient(circle at 64% 14%, rgba(196, 77, 255, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 84% 18%, rgba(57, 255, 20, 0.10) 0%, transparent 36%),
+        radial-gradient(circle at 8% 85%, rgba(255, 42, 126, 0.07) 0%, transparent 25%),
+        radial-gradient(circle at 92% 78%, rgba(0, 245, 233, 0.07) 0%, transparent 25%),
+        /* Ziegelstein-Fugen */
+        linear-gradient(335deg, rgba(255,255,255,0.028) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(255,255,255,0.022) 23px, transparent 23px),
+        linear-gradient(335deg, rgba(0,0,0,0.55) 23px, transparent 23px),
+        linear-gradient(155deg, rgba(0,0,0,0.55) 23px, transparent 23px);
+      background-size:
+        100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%,
+        58px 58px, 58px 58px, 58px 58px, 58px 58px;
+      background-position:
+        0 0, 0 0, 0 0, 0 0, 0 0, 0 0,
+        0px 2px, 4px 35px, 29px 31px, 34px 6px;
+      background-attachment: fixed;
+    }
+
+    /* Transparenter Modus für OBS Browser-Source */
+    body.obs-transparent {
+      background: transparent !important;
+      background-image: none !important;
+    }
+    body.obs-transparent .brick-wall-overlay {
+      display: none !important;
+    }
+
+    /* Glassmorphism Karten */
+    .glass-card {
+      background: rgba(11, 11, 16, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Echtes 4-Farben Neon-Logo "Killy" wie im Vorbild */
+    .neon-logo {
+      font-family: 'Pacifico', cursive;
+      letter-spacing: 0.02em;
+      user-select: none;
+      line-height: 1.25;
+      padding: 0 6px;
+    }
+    .neon-k {
+      color: #ffe4ef;
+      text-shadow:
+        0 0 4px #fff,
+        0 0 10px var(--pink),
+        0 0 22px var(--pink),
+        0 0 42px rgba(255, 42, 126, 0.8);
+      animation: flickerSlow 6s infinite;
+    }
+    .neon-i {
+      color: #e0fffe;
+      text-shadow:
+        0 0 4px #fff,
+        0 0 10px var(--cyan),
+        0 0 22px var(--cyan),
+        0 0 42px rgba(0, 245, 233, 0.8);
+    }
+    .neon-l1 {
+      color: #f6e4ff;
+      text-shadow:
+        0 0 4px #fff,
+        0 0 10px var(--violet),
+        0 0 22px var(--violet),
+        0 0 42px rgba(196, 77, 255, 0.8);
+    }
+    .neon-l2 {
+      color: #e6ffe2;
+      text-shadow:
+        0 0 4px #fff,
+        0 0 10px var(--violet),
+        0 0 22px var(--green),
+        0 0 38px rgba(196, 77, 255, 0.55);
+    }
+    .neon-y {
+      color: #e6ffe0;
+      text-shadow:
+        0 0 4px #fff,
+        0 0 10px var(--green),
+        0 0 22px var(--green),
+        0 0 42px rgba(57, 255, 20, 0.8);
+      animation: flickerSubtle 8s infinite;
+    }
+
+    @keyframes flickerSlow {
+      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; }
+      20%, 24%, 55% { opacity: 0.78; }
+    }
+    @keyframes flickerSubtle {
+      0%, 72%, 74%, 100% { opacity: 1; }
+      73% { opacity: 0.84; }
+    }
+
+    /* Neon Rahmen-Glow */
+    .glow-pink { box-shadow: 0 0 18px rgba(255, 42, 126, 0.35), inset 0 0 12px rgba(255, 42, 126, 0.12); }
+    .glow-cyan { box-shadow: 0 0 18px rgba(0, 245, 233, 0.3), inset 0 0 12px rgba(0, 245, 233, 0.1); }
+    .glow-violet { box-shadow: 0 0 18px rgba(196, 77, 255, 0.3), inset 0 0 12px rgba(196, 77, 255, 0.1); }
+    .glow-green { box-shadow: 0 0 20px rgba(57, 255, 20, 0.35), inset 0 0 12px rgba(57, 255, 20, 0.12); }
+
+    /* Stream-Blur / Anti-Leak Schutz */
+    .stream-blur-active {
+      filter: blur(12px) grayscale(40%);
+      user-select: none;
+      pointer-events: none;
+      transition: filter 0.15s ease;
+    }
+
+    /* Dezente Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
+    ::-webkit-scrollbar-thumb { background: rgba(196, 77, 255, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 245, 233, 0.6); }
+
+    /* Shredder-Animation */
+    @keyframes shredShake {
+      0% { transform: translateX(0); opacity: 1; }
+      25% { transform: translateX(-6px) rotate(-1deg); }
+      50% { transform: translateX(6px) rotate(1deg); }
+      75% { transform: translateX(-4px); opacity: 0.6; }
+      100% { transform: translateY(18px) scale(0.95); opacity: 0; }
+    }
+    .shred-anim { animation: shredShake 0.45s ease forwards; }
+
+    /* OBS Hover Controls */
+    .obs-controls { opacity: 0.18; transition: opacity 0.25s ease; }
+    .obs-controls:hover { opacity: 1; }
+  </style>
+</head>
+<body class="brick-wall min-h-screen flex flex-col justify-between">
+  <!-- Vignette Overlay -->
+  <div class="brick-wall-overlay fixed inset-0 pointer-events-none z-0" style="background: radial-gradient(circle at center, transparent 35%, rgba(4,4,8,0.88) 100%);"></div>
+
+  <!-- Top Header & Navigation -->
+  <header id="main-header" class="relative z-20 border-b border-white/10 bg-[#08080c]/75 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Badge -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('viewer')">
+        <div class="text-3xl sm:text-4xl neon-logo leading-none select-none">
+          <span class="neon-k">K</span><span class="neon-i">i</span><span class="neon-l1">l</span><span class="neon-l2">l</span><span class="neon-y">y</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-mono text-sm sm:text-base font-bold tracking-[0.28em] text-white/90">FILES</span>
+          <span class="font-mono text-[10px] tracking-widest text-neonCyan/80 uppercase">killfiles.de</span>
+        </div>
+        <!-- Live-Status-Pille -->
+        <div id="global-status-pill" class="hidden sm:inline-flex items-center gap-1.5 ml-2 px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold border border-neonGreen/40 bg-neonGreen/10 text-neonGreen">
+          <span class="w-2 h-2 rounded-full bg-neonGreen animate-pulse"></span>
+          <span id="global-status-text">ONLINE</span>
+        </div>
+      </div>
+
+      <!-- Navigations-Umschalter -->
+      <nav class="flex items-center gap-1.5 bg-black/50 p-1 rounded-xl border border-white/10">
+        <button id="nav-viewer" onclick="switchView('viewer')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-neonCyan/15 text-neonCyan border border-neonCyan/40">
+          Zuschauer
+        </button>
+        <button id="nav-admin" onclick="switchView('admin')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white border border-transparent">
+          Admin-Dashboard
+        </button>
+        <button id="nav-obs" onclick="switchView('obs')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white border border-transparent">
+          OBS-Overlay
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt -->
+  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- 1. ZUSCHAUER-ANSICHT (/)                   -->
+    <!-- ========================================== -->
+    <section id="view-viewer" class="space-y-6">
+      <!-- Vertrauens-Banner -->
+      <div class="flex flex-wrap items-center justify-center gap-2 text-center">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full font-mono text-[11px] sm:text-xs font-semibold tracking-wider bg-black/60 border border-neonCyan/40 text-neonCyan glow-cyan">
+          🛡️ 100 % ANONYM · KEIN NAME · KEINE E-MAIL · KEINE IP-SPEICHERUNG
+        </span>
+      </div>
+
+      <!-- Offline / Pause Hinweis (dynamisch eingeblendet) -->
+      <div id="viewer-offline-banner" class="hidden max-w-2xl mx-auto glass-card rounded-2xl p-5 border border-neonPink/50 glow-pink text-center space-y-2">
+        <p class="font-mono text-sm font-bold text-neonPink uppercase tracking-wider" id="viewer-offline-title">KillyFiles ist aktuell in einer Pause</p>
+        <p class="text-sm text-slate-300" id="viewer-offline-desc">Momentan können keine neuen anonymen Akten geöffnet werden. Schau gerne später wieder im Stream vorbei!</p>
+      </div>
+
+      <!-- A) Onboarding / Pflicht-Einwilligungs-Gate -->
+      <div id="viewer-gate" class="max-w-3xl mx-auto glass-card rounded-3xl p-5 sm:p-8 border border-neonViolet/30 space-y-6">
+        <div class="text-center space-y-2">
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Dein geschützter <span class="text-neonCyan">1:1 Safe Space</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
+            Teile deine Gedanken, Sorgen oder Probleme völlig anonym mit Killy. Dir wird automatisch eine zufällige Akten-Nummer zugewiesen – kein Account, kein Twitch-Name, keine Spuren.
+          </p>
+        </div>
+
+        <!-- Stream-Sichtbarkeit wählen -->
+        <div class="space-y-3">
+          <label class="block font-mono text-xs uppercase tracking-wider text-neonViolet font-semibold">
+            1. Sichtbarkeit deiner Akte wählen
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="vis-private-btn" onclick="selectVisibility('private')" class="text-left p-4 rounded-2xl border-2 border-neonPink bg-neonPink/10 transition-all glow-pink">
+              <div class="flex items-center gap-2 font-semibold text-white text-sm sm:text-base">
+                <span>🔒</span> Nur privat mit Killy
+              </div>
+              <p class="text-xs text-slate-300 mt-1">NICHT im Stream zeigen oder vorlesen. Bleibt nur zwischen dir und Killy.</p>
+            </button>
+
+            <button type="button" id="vis-stream-btn" onclick="selectVisibility('stream')" class="text-left p-4 rounded-2xl border-2 border-white/10 bg-black/40 hover:border-neonGreen/50 transition-all">
+              <div class="flex items-center gap-2 font-semibold text-white text-sm sm:text-base">
+                <span>📺</span> Stream-OK (anonym)
+              </div>
+              <p class="text-xs text-slate-300 mt-1">Darf vollständig anonym (nur als Akte #XXXX) im Stream besprochen werden.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Pflicht-Checkboxen -->
+        <div class="space-y-3">
+          <label class="block font-mono text-xs uppercase tracking-wider text-neonCyan font-semibold">
+            2. Wichtige Regeln bestätigen (alle 4 erforderlich)
+          </label>
+          <div class="space-y-2.5 bg-black/40 p-4 rounded-2xl border border-white/10">
+            <label class="flex items-start gap-3 cursor-pointer group">
+              <input type="checkbox" class="gate-check mt-1 w-4 h-4 accent-[#39ff14] rounded shrink-0" onchange="updateGateButton()" />
+              <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white">
+                <strong class="text-neonCyan">Keine Namen & Datenschutz:</strong> Ich nenne keine echten Namen, Adressen, Telefonnummern oder erkennbare Daten von mir oder Dritten.
+              </span>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer group">
+              <input type="checkbox" class="gate-check mt-1 w-4 h-4 accent-[#39ff14] rounded shrink-0" onchange="updateGateButton()" />
+              <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white">
+                <strong class="text-neonViolet">Twitch-Richtlinien (ToS):</strong> Keine Beleidigungen, Hassrede, Diskriminierung, expliziten NSFW-/Gewaltinhalte oder Spam.
+              </span>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer group">
+              <input type="checkbox" class="gate-check mt-1 w-4 h-4 accent-[#39ff14] rounded shrink-0" onchange="updateGateButton()" />
+              <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white">
+                <strong class="text-neonPink">Sicherheit bei Krisenthemen:</strong> Keine detaillierten Schilderungen oder Anleitungen zu Selbstverletzung oder Suizid.
+              </span>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer group">
+              <input type="checkbox" class="gate-check mt-1 w-4 h-4 accent-[#39ff14] rounded shrink-0" onchange="updateGateButton()" />
+              <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white">
+                <strong class="text-neonGreen">Eigenverantwortung & kein Therapie-Ersatz:</strong> Mir ist bewusst, dass KillyFiles ein Community-Format und keine medizinische oder psychologische Beratung ist.
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Krisenhilfe-Box (Deutschland) -->
+        <div class="rounded-2xl border border-neonCyan/30 bg-neonCyan/5 p-4 space-y-2">
+          <div class="flex items-center gap-2 font-mono text-xs font-bold text-neonCyan uppercase tracking-wider">
+            <span>💚</span> Kostenlose & sofortige Krisenhilfe (Deutschland)
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-slate-200">
+            <div class="bg-black/40 rounded-xl p-2.5 border border-white/5">
+              <div class="font-semibold text-white">TelefonSeelsorge (24/7)</div>
+              <div class="font-mono text-neonGreen font-bold mt-0.5">0800 111 0 111</div>
+              <div class="font-mono text-neonGreen font-bold">0800 111 0 222</div>
+            </div>
+            <div class="bg-black/40 rounded-xl p-2.5 border border-white/5">
+              <div class="font-semibold text-white">Nummer gegen Kummer</div>
+              <div class="font-mono text-neonCyan font-bold mt-0.5">116 111</div>
+              <div class="text-[11px] text-slate-400">Kinder & Jugendliche</div>
+            </div>
+            <div class="bg-black/40 rounded-xl p-2.5 border border-white/5">
+              <div class="font-semibold text-white">Akuter Notfall</div>
+              <div class="font-mono text-neonPink font-bold text-base mt-0.5">112</div>
+              <div class="text-[11px] text-slate-400">Rettungsdienst / Notarzt</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA Button -->
+        <button id="open-file-btn" disabled onclick="openNewSession()"
+          class="w-full py-4 px-6 rounded-2xl font-mono text-sm sm:text-base font-bold uppercase tracking-widest transition-all disabled:opacity-35 disabled:cursor-not-allowed disabled:shadow-none bg-neonGreen text-black hover:brightness-110 glow-green">
+          ANONYME AKTE ÖFFNEN
+        </button>
+      </div>
+
+      <!-- B) Aktiver Zuschauer-Chat -->
+      <div id="viewer-chat" class="hidden max-w-3xl mx-auto glass-card rounded-3xl overflow-hidden border border-neonCyan/30 flex flex-col h-[70vh] min-h-[500px]">
+        <!-- Chat Header -->
+        <div class="px-4 sm:px-6 py-3.5 bg-black/60 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="viewer-file-id" class="font-mono text-sm sm:text-base font-bold text-neonCyan">AKTE #0000</span>
+            <span id="viewer-vis-badge" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border border-neonPink/50 bg-neonPink/15 text-neonPink">
+              🔒 PRIVAT
+            </span>
+            <span id="viewer-conn-badge" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold border border-neonViolet/50 bg-neonViolet/15 text-neonViolet">
+              In Warteschlange
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openModal('modal-crisis')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono border border-neonCyan/40 text-neonCyan hover:bg-neonCyan/10 transition">
+              Hilfe-Hotlines
+            </button>
+            <button onclick="closeViewerSession()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border border-neonPink/60 bg-neonPink/15 text-neonPink hover:bg-neonPink hover:text-white transition">
+              Akte löschen & schließen
+            </button>
+          </div>
+        </div>
+
+        <!-- Nachrichtenliste -->
+        <div id="viewer-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4"></div>
+
+        <!-- Eingabe -->
+        <div class="p-3 sm:p-4 bg-black/60 border-t border-white/10">
+          <div class="flex items-end gap-2">
+            <div class="flex-1 relative">
+              <textarea id="viewer-input" rows="2" maxlength="1000" placeholder="Schreib dir alles von der Seele... (Enter zum Senden, Shift+Enter für Zeilenumbruch)"
+                class="w-full rounded-2xl bg-[#0e0e14] border border-white/15 focus:border-neonCyan focus:outline-none px-4 py-2.5 text-sm text-white placeholder-slate-500 resize-none"></textarea>
+              <span id="viewer-char-count" class="absolute right-3 bottom-2 font-mono text-[10px] text-slate-500">0 / 1000</span>
+            </div>
+            <button id="viewer-send-btn" onclick="sendViewerMessage()"
+              class="px-5 py-3 rounded-2xl font-mono text-xs sm:text-sm font-bold uppercase tracking-wider bg-neonGreen text-black hover:brightness-110 transition glow-green shrink-0 disabled:opacity-40">
+              Senden
+            </button>
+          </div>
+          <p id="viewer-cooldown-hint" class="hidden font-mono text-[10px] text-neonViolet mt-1.5">Anti-Spam: Bitte warte kurz...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. ADMIN-/STREAMER-DASHBOARD (/admin)      -->
+    <!-- ========================================== -->
+    <section id="view-admin" class="hidden space-y-6">
+      <!-- Login Gate -->
+      <div id="admin-login-box" class="max-w-md mx-auto glass-card rounded-3xl p-6 sm:p-8 border border-neonViolet/40 text-center space-y-5 mt-8">
+        <div class="text-3xl neon-logo">
+          <span class="neon-k">K</span><span class="neon-i">i</span><span class="neon-l1">l</span><span class="neon-l2">l</span><span class="neon-y">y</span>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-white">Admin-Dashboard</h2>
+          <p class="text-xs text-slate-400 mt-1">Geschützter Streamer-Bereich · Demo-Passwort: <span class="font-mono text-neonCyan font-bold">killy2026</span></p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+          <input id="admin-password-input" type="password" placeholder="Passwort eingeben..."
+            class="w-full rounded-xl bg-black/60 border border-white/15 focus:border-neonViolet focus:outline-none px-4 py-3 text-sm text-white text-center font-mono" />
+          <p id="admin-login-error" class="hidden text-xs text-neonPink font-mono">Falsches Passwort! (Demo: killy2026)</p>
+          <button type="submit" class="w-full py-3 rounded-xl font-mono text-sm font-bold uppercase tracking-wider bg-neonViolet text-white hover:brightness-110 transition glow-violet">
+            Einloggen
+          </button>
+        </form>
+      </div>
+
+      <!-- Eingeloggtes Dashboard -->
+      <div id="admin-panel" class="hidden space-y-4">
+        <!-- Steuerungsleiste -->
+        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border border-white/10">
+          <!-- Status-Steuerung -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-mono text-xs text-slate-400 uppercase mr-1">Stream-Status:</span>
+            <button onclick="setAdminStatus('online')" id="status-btn-online" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-neonGreen/50 bg-neonGreen/20 text-neonGreen">
+              ● ONLINE
+            </button>
+            <button onclick="setAdminStatus('pause')" id="status-btn-pause" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-white/10 bg-black/40 text-slate-400 hover:text-neonViolet">
+              ⏸ PAUSE
+            </button>
+            <button onclick="setAdminStatus('offline')" id="status-btn-offline" class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-white/10 bg-black/40 text-slate-400 hover:text-neonPink">
+              ○ OFFLINE
+            </button>
+          </div>
+
+          <!-- Not-Aus & Demo-Akten -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="loadDemoFiles()" class="px-3 py-1.5 rounded-lg font-mono text-xs border border-neonCyan/40 text-neonCyan hover:bg-neonCyan/10 transition">
+              + Demo-Akten laden
+            </button>
+            <button id="stream-blur-btn" onclick="toggleStreamBlur()" class="px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border border-neonPink bg-neonPink/20 text-neonPink hover:bg-neonPink hover:text-white transition glow-pink">
+              👁 Stream-Blur [ESC]
+            </button>
+            <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg font-mono text-xs border border-white/10 text-slate-400 hover:text-white">
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- Zweispaltiges Layout: Aktenliste + Aktiver Chat -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Linke Spalte: Akten-Liste -->
+          <div class="lg:col-span-4 glass-card rounded-2xl p-4 border border-white/10 flex flex-col max-h-[68vh]">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-neonCyan">
+                Offene Akten (<span id="admin-file-count">0</span>)
+              </h3>
+              <span class="font-mono text-[10px] text-slate-500">Anti-Leak aktiv</span>
+            </div>
+            <div id="admin-session-list" class="flex-1 overflow-y-auto space-y-2 pr-1">
+              <p class="text-xs text-slate-500 text-center py-8">Noch keine offenen Akten. Starte als Zuschauer oder klicke auf „+ Demo-Akten laden“.</p>
+            </div>
+          </div>
+
+          <!-- Rechte Spalte: Aktiver 1:1 Chat -->
+          <div id="admin-chat-container" class="lg:col-span-8 glass-card rounded-2xl border border-white/10 flex flex-col h-[68vh] min-h-[480px] overflow-hidden">
+            <!-- Kein Chat ausgewählt -->
+            <div id="admin-empty-chat" class="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-neonViolet/10 border border-neonViolet/30 flex items-center justify-center text-2xl">🗂️</div>
+              <h3 class="text-base font-semibold text-white">Keine Akte ausgewählt</h3>
+              <p class="text-xs text-slate-400 max-w-xs">Wähle links eine Akte aus der Warteschlange, um sie zu öffnen und sicher zu beantworten.</p>
+            </div>
+
+            <!-- Ausgewählter Chat -->
+            <div id="admin-active-chat" class="hidden flex-col h-full">
+              <!-- Header -->
+              <div class="px-4 py-3 bg-black/60 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="admin-active-id" class="font-mono text-sm font-bold text-neonCyan">AKTE #0000</span>
+                  <span id="admin-active-vis" class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase border"></span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <button id="admin-obs-share-btn" onclick="shareToOBS()" class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold border border-neonGreen/50 bg-neonGreen/15 text-neonGreen hover:bg-neonGreen hover:text-black transition">
+                    📺 Für OBS freigeben
+                  </button>
+                  <button onclick="shredActiveSession()" class="px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase border border-neonPink bg-neonPink/20 text-neonPink hover:bg-neonPink hover:text-white transition glow-pink">
+                    🔥 AKTE SCHREDDERN
+                  </button>
+                </div>
+              </div>
+
+              <!-- Nachrichten -->
+              <div id="admin-messages" class="flex-1 overflow-y-auto p-4 space-y-3 transition-all"></div>
+
+              <!-- Quick Replies -->
+              <div class="px-4 py-2 bg-black/40 border-t border-white/5 flex gap-1.5 overflow-x-auto">
+                <button onclick="insertQuickReply('Danke für dein Vertrauen. Ich lese deine Nachricht gerade in Ruhe.')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-white/5 hover:bg-neonCyan/20 text-slate-300 hover:text-neonCyan border border-white/10 transition">
+                  „Danke für dein Vertrauen…“
+                </button>
+                <button onclick="insertQuickReply('Ich nehme mir gleich im Stream kurz Zeit für deine Akte (vollständig anonym).')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-white/5 hover:bg-neonGreen/20 text-slate-300 hover:text-neonGreen border border-white/10 transition">
+                  „Nehme mir im Stream Zeit…“
+                </button>
+                <button onclick="insertQuickReply('Dieses Thema ist sehr sensibel – ich beantworte dir das lieber in Ruhe privat statt im Stream.')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-white/5 hover:bg-neonViolet/20 text-slate-300 hover:text-neonViolet border border-white/10 transition">
+                  „Lieber privat statt Stream…“
+                </button>
+                <button onclick="insertQuickReply('Bitte achte darauf, keine echten Namen oder Krisen-Details zu teilen.')" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] bg-white/5 hover:bg-neonPink/20 text-slate-300 hover:text-neonPink border border-white/10 transition">
+                  „Keine Namen / Krisen-Details…“
+                </button>
+              </div>
+
+              <!-- Eingabe -->
+              <div class="p-3 bg-black/60 border-t border-white/10 flex items-center gap-2">
+                <input id="admin-reply-input" type="text" placeholder="Als KILLY antworten... (Enter)"
+                  class="flex-1 rounded-xl bg-[#0e0e14] border border-white/15 focus:border-neonGreen focus:outline-none px-4 py-2.5 text-sm text-white"
+                  onkeydown="if(event.key==='Enter'){sendAdminMessage();}" />
+                <button onclick="sendAdminMessage()" class="px-5 py-2.5 rounded-xl font-mono text-xs font-bold uppercase bg-neonGreen text-black hover:brightness-110 transition glow-green">
+                  Senden
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. OBS-OVERLAY ANSICHT                     -->
+    <!-- ========================================== -->
+    <section id="view-obs" class="hidden min-h-[75vh] flex flex-col justify-center items-center relative">
+      <!-- Hover Controls -->
+      <div class="obs-controls fixed top-4 right-4 z-50 flex items-center gap-2">
+        <button onclick="toggleObsTransparency()" class="px-3 py-1.5 rounded-lg font-mono text-xs bg-black/80 border border-neonCyan/50 text-neonCyan hover:bg-neonCyan/20 transition">
+          Transparenter Hintergrund (OBS)
+        </button>
+        <button onclick="switchView('admin')" class="px-3 py-1.5 rounded-lg font-mono text-xs bg-black/80 border border-white/20 text-white hover:bg-white/10 transition">
+          Zurück
+        </button>
+      </div>
+
+      <!-- Keine Akte freigegeben -->
+      <div id="obs-empty" class="text-center space-y-4 p-8 glass-card rounded-3xl border border-neonViolet/30">
+        <div class="text-4xl sm:text-5xl neon-logo animate-pulse">
+          <span class="neon-k">K</span><span class="neon-i">i</span><span class="neon-l1">l</span><span class="neon-l2">l</span><span class="neon-y">y</span>
+        </div>
+        <div class="font-mono text-sm tracking-[0.22em] text-neonCyan uppercase">
+          KillyFiles · Aktuell keine Akte auf dem Schirm
+        </div>
+      </div>
+
+      <!-- Freigegebene Akte -->
+      <div id="obs-card" class="hidden w-full max-w-2xl glass-card rounded-3xl overflow-hidden border border-neonCyan/40 glow-cyan">
+        <div class="px-6 py-4 bg-black/70 border-b border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl neon-logo leading-none">
+              <span class="neon-k">K</span><span class="neon-i">i</span><span class="neon-l1">l</span><span class="neon-l2">l</span><span class="neon-y">y</span>
+            </span>
+            <span class="font-mono text-xs tracking-widest text-white/70 uppercase">FILES</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="obs-file-id" class="font-mono text-sm sm:text-base font-bold text-neonCyan">AKTE #0000</span>
+            <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-neonGreen/20 text-neonGreen border border-neonGreen/40">ANONYM</span>
+          </div>
+        </div>
+        <div id="obs-messages" class="p-6 space-y-4 max-h-[60vh] overflow-y-auto"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="main-footer" class="relative z-10 border-t border-white/10 bg-[#08080c]/80 backdrop-blur-md py-4 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="font-mono">© 2026 KillyFiles (<span class="text-neonCyan">killfiles.de</span>) · 100 % Anonymer Community-Safe-Space</div>
+      <div class="flex items-center gap-4 flex-wrap">
+        <button onclick="openModal('modal-impressum')" class="hover:text-neonCyan transition">Impressum</button>
+        <button onclick="openModal('modal-datenschutz')" class="hover:text-neonCyan transition">Datenschutz</button>
+        <button onclick="openModal('modal-regeln')" class="hover:text-neonViolet transition">Regeln & ToS</button>
+        <button onclick="openModal('modal-crisis')" class="hover:text-neonGreen transition">Krisenhilfe</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modals (Impressum, Datenschutz, Regeln, Krisenhilfe, Toast) -->
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeAllModals()">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-6 border border-white/15 space-y-4 relative" onclick="event.stopPropagation()">
+      <button onclick="closeAllModals()" class="absolute top-4 right-4 text-slate-400 hover:text-white font-mono text-lg">✕</button>
+      <div id="modal-content" class="space-y-3 text-sm text-slate-200 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- Toast Benachrichtigung -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl glass-card border border-neonGreen/50 text-xs font-mono text-neonGreen glow-green"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT: State, BroadcastChannel-Sync & Chat-Logik     -->
+  <!-- ========================================================= -->
+  <script>
+    // Zentrale Speicherschlüssel (lokaler Echtzeit-Fallback via localStorage + BroadcastChannel)
+    const STORAGE_KEY = 'killyfiles_state_v1';
+    const CHANNEL_NAME = 'killyfiles_realtime_sync';
+    const ADMIN_PASSWORD_DEMO = 'killy2026';
+
+    // BroadcastChannel für sofortige Echtzeit-Synchronisation zwischen Tabs (z. B. Zuschauer & OBS)
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+    // App-State
+    let state = loadState();
+    let currentView = 'viewer';
+    let selectedVisibility = 'private';
+    let viewerSessionId = sessionStorage.getItem('killyfiles_my_session') || null;
+    let adminLoggedIn = false;
+    let adminSelectedId = null;
+    let streamBlurActive = false;
+    let cooldownTimer = null;
+
+    function defaultState() {
+      return {
+        streamStatus: 'online', // 'online' | 'pause' | 'offline'
+        obsSessionId: null,
+        sessions: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, sessions: parsed.sessions || {} };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (bc) bc.postMessage({ type: 'SYNC' });
+    }
+
+    if (bc) {
+      bc.onmessage = () => {
+        state = loadState();
+        renderAll();
+      };
+    }
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = loadState();
+        renderAll();
+      }
+    });
+
+    // ESC-Hotkey für Stream-Blur im Admin-Panel
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('modal-backdrop').classList.contains('hidden')) {
+          closeAllModals();
+        } else if (currentView === 'admin' && adminLoggedIn) {
+          toggleStreamBlur();
+        }
+      }
+    });
+
+    // Hilfsfunktionen
+    function generateFileCode() {
+      return Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function formatTime(ts) {
+      return new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function showToast(msg, color = 'green') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-6 right-6 z-50 px-4 py-3 rounded-2xl glass-card text-xs font-mono';
+      if (color === 'pink') el.classList.add('border', 'border-neonPink/60', 'text-neonPink', 'glow-pink');
+      else if (color === 'cyan') el.classList.add('border', 'border-neonCyan/60', 'text-neonCyan', 'glow-cyan');
+      else el.classList.add('border', 'border-neonGreen/60', 'text-neonGreen', 'glow-green');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // Navigation
+    function switchView(view) {
+      currentView = view;
+      ['viewer', 'admin', 'obs'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const btn = document.getElementById(`nav-${v}`);
+        if (v === view) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-neonCyan/15 text-neonCyan border border-neonCyan/40';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white border border-transparent';
+        }
+      });
+
+      const isObs = view === 'obs';
+      document.getElementById('main-header').classList.toggle('hidden', isObs);
+      document.getElementById('main-footer').classList.toggle('hidden', isObs);
+      if (!isObs) document.body.classList.remove('obs-transparent');
+
+      renderAll();
+    }
+
+    function toggleObsTransparency() {
+      document.body.classList.toggle('obs-transparent');
+    }
+
+    // Global Status Pill
+    function renderGlobalStatus() {
+      const pill = document.getElementById('global-status-pill');
+      const text = document.getElementById('global-status-text');
+      const banner = document.getElementById('viewer-offline-banner');
+      const offlineTitle = document.getElementById('viewer-offline-title');
+      const offlineDesc = document.getElementById('viewer-offline-desc');
+
+      if (state.streamStatus === 'online') {
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 ml-2 px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold border border-neonGreen/40 bg-neonGreen/10 text-neonGreen';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-neonGreen animate-pulse"></span><span>ONLINE</span>`;
+        banner.classList.add('hidden');
+      } else if (state.streamStatus === 'pause') {
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 ml-2 px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold border border-neonViolet/40 bg-neonViolet/10 text-neonViolet';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-neonViolet"></span><span>PAUSE</span>`;
+        banner.classList.remove('hidden');
+        offlineTitle.textContent = 'KillyFiles macht gerade eine kurze Pause';
+        offlineDesc.textContent = 'Neue anonyme Akten können erst wieder geöffnet werden, sobald der Status auf ONLINE steht.';
+      } else {
+        pill.className = 'hidden sm:inline-flex items-center gap-1.5 ml-2 px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold border border-neonPink/40 bg-neonPink/10 text-neonPink';
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full bg-neonPink"></span><span>OFFLINE</span>`;
+        banner.classList.remove('hidden');
+        offlineTitle.textContent = 'KillyFiles ist aktuell offline';
+        offlineDesc.textContent = 'Der 1:1-Chat ist nur während der Live-Zeiten geöffnet. Bei dringendem Bedarf nutze bitte die Krisenhilfe-Hotlines unten.';
+      }
+
+      // Admin Buttons
+      ['online', 'pause', 'offline'].forEach((st) => {
+        const b = document.getElementById(`status-btn-${st}`);
+        if (!b) return;
+        if (state.streamStatus === st) {
+          if (st === 'online') b.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-neonGreen bg-neonGreen/20 text-neonGreen';
+          if (st === 'pause') b.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-neonViolet bg-neonViolet/20 text-neonViolet';
+          if (st === 'offline') b.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-neonPink bg-neonPink/20 text-neonPink';
+        } else {
+          b.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold border border-white/10 bg-black/40 text-slate-400';
+        }
+      });
+
+      updateGateButton();
+    }
+
+    // ==========================
+    // ZUSCHAUER-LOGIK
+    // ==========================
+    function selectVisibility(vis) {
+      selectedVisibility = vis;
+      const pBtn = document.getElementById('vis-private-btn');
+      const sBtn = document.getElementById('vis-stream-btn');
+      if (vis === 'private') {
+        pBtn.className = 'text-left p-4 rounded-2xl border-2 border-neonPink bg-neonPink/10 transition-all glow-pink';
+        sBtn.className = 'text-left p-4 rounded-2xl border-2 border-white/10 bg-black/40 hover:border-neonGreen/50 transition-all';
+      } else {
+        sBtn.className = 'text-left p-4 rounded-2xl border-2 border-neonGreen bg-neonGreen/10 transition-all glow-green';
+        pBtn.className = 'text-left p-4 rounded-2xl border-2 border-white/10 bg-black/40 hover:border-neonPink/50 transition-all';
+      }
+    }
+
+    function updateGateButton() {
+      const checks = Array.from(document.querySelectorAll('.gate-check'));
+      const allChecked = checks.every((c) => c.checked);
+      const btn = document.getElementById('open-file-btn');
+      btn.disabled = !(allChecked && state.streamStatus === 'online');
+    }
+
+    function openNewSession() {
+      if (state.streamStatus !== 'online') return;
+      const code = generateFileCode();
+      const id = 'akte-' + Date.now() + '-' + code;
+      state.sessions[id] = {
+        id,
+        code: `AKTE #${code}`,
+        visibility: selectedVisibility,
+        status: 'waiting', // 'waiting' | 'active' | 'closed'
+        createdAt: Date.now(),
+        unreadForAdmin: 0,
+        revealed: false,
+        messages: [
+          {
+            sender: 'system',
+            text: `Deine anonyme ${`AKTE #${code}`} wurde sicher eröffnet. Es werden keine Namen oder IP-Adressen gespeichert. Killy meldet sich gleich bei dir.`,
+            ts: Date.now()
+          }
+        ]
+      };
+      viewerSessionId = id;
+      sessionStorage.setItem('killyfiles_my_session', id);
+      saveState();
+      renderAll();
+      showToast(`AKTE #${code} anonym eröffnet`, 'cyan');
+    }
+
+    function closeViewerSession() {
+      if (!viewerSessionId) return;
+      delete state.sessions[viewerSessionId];
+      if (state.obsSessionId === viewerSessionId) state.obsSessionId = null;
+      viewerSessionId = null;
+      sessionStorage.removeItem('killyfiles_my_session');
+      saveState();
+      renderAll();
+      showToast('Akte vollständig gelöscht & geschlossen', 'pink');
+    }
+
+    function sendViewerMessage() {
+      if (!viewerSessionId || !state.sessions[viewerSessionId] || cooldownTimer) return;
+      const input = document.getElementById('viewer-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const s = state.sessions[viewerSessionId];
+      s.messages.push({ sender: 'user', text, ts: Date.now() });
+      s.unreadForAdmin = (s.unreadForAdmin || 0) + 1;
+      input.value = '';
+      document.getElementById('viewer-char-count').textContent = '0 / 1000';
+      saveState();
+      renderAll();
+
+      // 2-Sekunden Anti-Spam Cooldown
+      const btn = document.getElementById('viewer-send-btn');
+      const hint = document.getElementById('viewer-cooldown-hint');
+      btn.disabled = true;
+      hint.classList.remove('hidden');
+      cooldownTimer = setTimeout(() => {
+        cooldownTimer = null;
+        btn.disabled = false;
+        hint.classList.add('hidden');
+      }, 2000);
+    }
+
+    document.getElementById('viewer-input').addEventListener('input', (e) => {
+      document.getElementById('viewer-char-count').textContent = `${e.target.value.length} / 1000`;
+    });
+    document.getElementById('viewer-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendViewerMessage();
+      }
+    });
+
+    function renderViewer() {
+      const gate = document.getElementById('viewer-gate');
+      const chat = document.getElementById('viewer-chat');
+      const session = viewerSessionId ? state.sessions[viewerSessionId] : null;
+
+      if (!session) {
+        viewerSessionId = null;
+        sessionStorage.removeItem('killyfiles_my_session');
+        gate.classList.remove('hidden');
+        chat.classList.add('hidden');
+        return;
+      }
+
+      gate.classList.add('hidden');
+      chat.classList.remove('hidden');
+
+      document.getElementById('viewer-file-id').textContent = session.code;
+      const visBadge = document.getElementById('viewer-vis-badge');
+      if (session.visibility === 'stream') {
+        visBadge.textContent = '📺 STREAM-OK';
+        visBadge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border border-neonGreen/50 bg-neonGreen/15 text-neonGreen';
+      } else {
+        visBadge.textContent = '🔒 PRIVAT';
+        visBadge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase tracking-wider border border-neonPink/50 bg-neonPink/15 text-neonPink';
+      }
+
+      const connBadge = document.getElementById('viewer-conn-badge');
+      if (session.status === 'active') {
+        connBadge.textContent = 'Verbunden mit Killy';
+        connBadge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold border border-neonGreen/50 bg-neonGreen/15 text-neonGreen';
+      } else {
+        connBadge.textContent = 'In Warteschlange';
+        connBadge.className = 'px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold border border-neonViolet/50 bg-neonViolet/15 text-neonViolet';
+      }
+
+      const container = document.getElementById('viewer-messages');
+      container.innerHTML = session.messages.map((m) => renderMessageBubble(m, session.code)).join('');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function renderMessageBubble(m, fileCode) {
+      if (m.sender === 'system') {
+        return `
+          <div class="text-center my-2">
+            <span class="inline-block px-3.5 py-1.5 rounded-xl bg-neonCyan/10 border border-neonCyan/25 text-xs text-neonCyan font-mono">
+              ${escapeHtml(m.text)}
+            </span>
+          </div>`;
+      }
+      if (m.sender === 'user') {
+        return `
+          <div class="flex flex-col items-end">
+            <span class="font-mono text-[10px] text-neonCyan mb-1">DU (${escapeHtml(fileCode)}) · ${formatTime(m.ts)}</span>
+            <div class="max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-neonCyan/15 border border-neonCyan/35 text-sm text-white whitespace-pre-wrap">${escapeHtml(m.text)}</div>
+          </div>`;
+      }
+      return `
+        <div class="flex flex-col items-start">
+          <span class="font-mono text-[10px] text-neonGreen mb-1">KILLY · ${formatTime(m.ts)}</span>
+          <div class="max-w-[85%] rounded-2xl rounded-tl-sm px-4 py-2.5 bg-neonGreen/12 border border-neonGreen/35 text-sm text-white whitespace-pre-wrap">${escapeHtml(m.text)}</div>
+        </div>`;
+    }
+
+    // ==========================
+    // ADMIN-LOGIK
+    // ==========================
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById('admin-password-input').value;
+      if (val === ADMIN_PASSWORD_DEMO) {
+        adminLoggedIn = true;
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-panel').classList.remove('hidden');
+        document.getElementById('admin-login-error').classList.add('hidden');
+        renderAdmin();
+        showToast('Willkommen im KillyFiles Admin-Dashboard', 'green');
+      } else {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      adminLoggedIn = false;
+      document.getElementById('admin-panel').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+      document.getElementById('admin-password-input').value = '';
+    }
+
+    function setAdminStatus(status) {
+      state.streamStatus = status;
+      saveState();
+      renderAll();
+      showToast(`Stream-Status auf ${status.toUpperCase()} gesetzt`, status === 'online' ? 'green' : status === 'pause' ? 'cyan' : 'pink');
+    }
+
+    function toggleStreamBlur() {
+      streamBlurActive = !streamBlurActive;
+      const btn = document.getElementById('stream-blur-btn');
+      const list = document.getElementById('admin-session-list');
+      const msgs = document.getElementById('admin-messages');
+      if (streamBlurActive) {
+        list.classList.add('stream-blur-active');
+        msgs.classList.add('stream-blur-active');
+        btn.textContent = '🔒 BLUR AKTIV [ESC]';
+        btn.className = 'px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border border-neonPink bg-neonPink text-white transition glow-pink';
+      } else {
+        list.classList.remove('stream-blur-active');
+        msgs.classList.remove('stream-blur-active');
+        btn.textContent = '👁 Stream-Blur [ESC]';
+        btn.className = 'px-3.5 py-1.5 rounded-lg font-mono text-xs font-bold uppercase tracking-wider border border-neonPink bg-neonPink/20 text-neonPink hover:bg-neonPink hover:text-white transition glow-pink';
+      }
+    }
+
+    function loadDemoFiles() {
+      const demos = [
+        {
+          id: 'demo-101', code: 'AKTE #4829', visibility: 'stream', status: 'waiting',
+          createdAt: Date.now() - 240000, unreadForAdmin: 1, revealed: false,
+          messages: [
+            { sender: 'system', text: 'Anonyme Akte #4829 eröffnet.', ts: Date.now() - 240000 },
+            { sender: 'user', text: 'Hey Killy, ich bin gerade in der Ausbildung und habe das Gefühl, dass mir alles über den Kopf wächst. Hast du einen Tipp, wie man nicht direkt aufgibt?', ts: Date.now() - 220000 }
+          ]
+        },
+        {
+          id: 'demo-102', code: 'AKTE #7310', visibility: 'private', status: 'waiting',
+          createdAt: Date.now() - 120000, unreadForAdmin: 1, revealed: false,
+          messages: [
+            { sender: 'system', text: 'Anonyme Akte #7310 eröffnet (PRIVAT).', ts: Date.now() - 120000 },
+            { sender: 'user', text: 'Wollte das nicht im Stream haben, aber danke dass du diesen Safe Space anbietest. Einfach mal alles rauslassen tut gut.', ts: Date.now() - 100000 }
+          ]
+        }
+      ];
+      demos.forEach((d) => { if (!state.sessions[d.id]) state.sessions[d.id] = d; });
+      saveState();
+      renderAll();
+      showToast('Demo-Akten geladen', 'cyan');
+    }
+
+    function selectAdminSession(id) {
+      adminSelectedId = id;
+      const s = state.sessions[id];
+      if (s) {
+        s.revealed = true;
+        s.unreadForAdmin = 0;
+        s.status = 'active';
+        saveState();
+      }
+      renderAdmin();
+    }
+
+    function insertQuickReply(text) {
+      const inp = document.getElementById('admin-reply-input');
+      inp.value = text;
+      inp.focus();
+    }
+
+    function sendAdminMessage() {
+      if (!adminSelectedId || !state.sessions[adminSelectedId]) return;
+      const inp = document.getElementById('admin-reply-input');
+      const text = inp.value.trim();
+      if (!text) return;
+      const s = state.sessions[adminSelectedId];
+      s.messages.push({ sender: 'killy', text, ts: Date.now() });
+      s.status = 'active';
+      inp.value = '';
+      saveState();
+      renderAll();
+    }
+
+    function shareToOBS() {
+      if (!adminSelectedId || !state.sessions[adminSelectedId]) return;
+      const s = state.sessions[adminSelectedId];
+      if (s.visibility === 'private') {
+        openModal('modal-obs-warn');
+        return;
+      }
+      state.obsSessionId = s.id;
+      saveState();
+      renderAll();
+      showToast(`${s.code} für das OBS-Overlay freigegeben!`, 'green');
+    }
+
+    function shredActiveSession() {
+      if (!adminSelectedId) return;
+      const id = adminSelectedId;
+      const card = document.getElementById('admin-chat-container');
+      card.classList.add('shred-anim');
+      setTimeout(() => {
+        delete state.sessions[id];
+        if (state.obsSessionId === id) state.obsSessionId = null;
+        adminSelectedId = null;
+        card.classList.remove('shred-anim');
+        saveState();
+        renderAll();
+        showToast('🔥 AKTE GESCHREDDERT & GELÖSCHT', 'pink');
+      }, 420);
+    }
+
+    function renderAdmin() {
+      if (!adminLoggedIn) return;
+      const listEl = document.getElementById('admin-session-list');
+      const entries = Object.values(state.sessions).sort((a, b) => b.createdAt - a.createdAt);
+      document.getElementById('admin-file-count').textContent = entries.length;
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">Noch keine offenen Akten.</p>`;
+      } else {
+        listEl.innerHTML = entries.map((s) => {
+          const isSelected = s.id === adminSelectedId;
+          const isObs = s.id === state.obsSessionId;
+          const lastMsg = [...s.messages].reverse().find((m) => m.sender !== 'system');
+          const preview = lastMsg ? (s.revealed ? escapeHtml(lastMsg.text) : '•••••••••• (geschützt)') : 'Noch keine Nachricht';
+          return `
+            <button onclick="selectAdminSession('${s.id}')" class="w-full text-left p-3 rounded-xl border transition-all ${isSelected ? 'border-neonCyan bg-neonCyan/10' : 'border-white/10 bg-black/40 hover:border-neonViolet/50'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-xs font-bold text-neonCyan">${escapeHtml(s.code)}</span>
+                <span class="font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold ${s.visibility === 'stream' ? 'bg-neonGreen/15 text-neonGreen border border-neonGreen/40' : 'bg-neonPink/15 text-neonPink border border-neonPink/40'}">
+                  ${s.visibility === 'stream' ? 'STREAM-OK' : 'PRIVAT'}
+                </span>
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <p class="text-[11px] text-slate-400 truncate max-w-[75%] ${!s.revealed ? 'blur-[2px]' : ''}">${preview}</p>
+                <div class="flex items-center gap-1">
+                  ${isObs ? `<span class="text-[9px] font-mono text-neonGreen">OBS</span>` : ''}
+                  ${s.unreadForAdmin > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-neonPink text-white font-mono text-[9px] font-bold">${s.unreadForAdmin}</span>` : ''}
+                </div>
+              </div>
+            </button>`;
+        }).join('');
+      }
+
+      const empty = document.getElementById('admin-empty-chat');
+      const active = document.getElementById('admin-active-chat');
+      const cur = adminSelectedId ? state.sessions[adminSelectedId] : null;
+      if (!cur) {
+        empty.classList.remove('hidden');
+        active.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      active.classList.remove('hidden');
+      active.classList.add('flex');
+
+      document.getElementById('admin-active-id').textContent = cur.code;
+      const visEl = document.getElementById('admin-active-vis');
+      visEl.textContent = cur.visibility === 'stream' ? '📺 STREAM-OK' : '🔒 PRIVAT (NICHT ZEIGEN)';
+      visEl.className = cur.visibility === 'stream'
+        ? 'px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase border border-neonGreen/50 bg-neonGreen/15 text-neonGreen'
+        : 'px-2 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase border border-neonPink/50 bg-neonPink/15 text-neonPink';
+
+      const msgEl = document.getElementById('admin-messages');
+      msgEl.innerHTML = cur.messages.map((m) => renderMessageBubble(m, cur.code)).join('');
+      msgEl.scrollTop = msgEl.scrollHeight;
+    }
+
+    // ==========================
+    // OBS-OVERLAY
+    // ==========================
+    function renderOBS() {
+      const empty = document.getElementById('obs-empty');
+      const card = document.getElementById('obs-card');
+      const s = state.obsSessionId ? state.sessions[state.obsSessionId] : null;
+
+      if (!s) {
+        empty.classList.remove('hidden');
+        card.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      card.classList.remove('hidden');
+      document.getElementById('obs-file-id').textContent = s.code;
+      const msgEl = document.getElementById('obs-messages');
+      msgEl.innerHTML = s.messages.filter((m) => m.sender !== 'system').map((m) => renderMessageBubble(m, s.code)).join('');
+      msgEl.scrollTop = msgEl.scrollHeight;
+    }
+
+    // ==========================
+    // MODALS
+    // ==========================
+    function openModal(type) {
+      const content = document.getElementById('modal-content');
+      const modals = {
+        'modal-crisis': `
+          <h3 class="font-mono text-sm font-bold text-neonCyan uppercase">💚 Sofortige Krisenhilfe (Deutschland)</h3>
+          <p>Du bist nicht allein. Wenn es dir akut schlecht geht, findest du hier rund um die Uhr anonyme und kostenlose Hilfe:</p>
+          <ul class="space-y-2 text-xs bg-black/40 p-4 rounded-2xl border border-white/10">
+            <li><strong class="text-white">TelefonSeelsorge (24/7, kostenlos):</strong> <span class="font-mono text-neonGreen">0800 111 0 111</span> oder <span class="font-mono text-neonGreen">0800 111 0 222</span></li>
+            <li><strong class="text-white">Nummer gegen Kummer (Jugendliche):</strong> <span class="font-mono text-neonCyan">116 111</span></li>
+            <li><strong class="text-white">Akuter Notfall:</strong> <span class="font-mono text-neonPink">112</span></li>
+          </ul>`,
+        'modal-impressum': `
+          <h3 class="font-mono text-sm font-bold text-neonCyan uppercase">Impressum (Vorlage für killfiles.de)</h3>
+          <p class="text-xs text-slate-300">Angaben gemäß § 5 TMG:<br><br>
+          [Dein Name / Impressumsdienst]<br>[Straße & Hausnummer]<br>[PLZ Ort]<br>
+          E-Mail: kontakt@killfiles.de</p>`,
+        'modal-datenschutz': `
+          <h3 class="font-mono text-sm font-bold text-neonCyan uppercase">Datenschutz & Anonymität</h3>
+          <p class="text-xs text-slate-300">KillyFiles ist als 100 % anonymer Safe Space konzipiert. Es werden keine Klarnamen, keine Twitch-Accounts, keine E-Mail-Adressen und keine IP-Adressen gespeichert. Nach dem Schließen oder Schreddern einer Akte werden alle zugehörigen Chat-Daten unwiderruflich entfernt.</p>`,
+        'modal-regeln': `
+          <h3 class="font-mono text-sm font-bold text-neonViolet uppercase">Regeln & Twitch-ToS</h3>
+          <p class="text-xs text-slate-300">1. Keine echten Namen oder Daten Dritter.<br>2. Keine Beleidigungen, Hassrede oder NSFW-Inhalte.<br>3. Keine Anleitungen/Details zu Selbstverletzung oder Suizid.<br>4. Kein Ersatz für professionelle Therapie.</p>`,
+        'modal-obs-warn': `
+          <h3 class="font-mono text-sm font-bold text-neonPink uppercase">⚠️ Sicherheitshinweis: PRIVATE Akte</h3>
+          <p class="text-xs text-slate-300">Der Zuschauer hat diese Akte ausdrücklich als <strong>PRIVAT</strong> markiert. Sie darf zum Schutz der Anonymität nicht im OBS-Overlay angezeigt werden!</p>`
+      };
+      content.innerHTML = modals[type] || '';
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeAllModals() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    // Alles rendern
+    function renderAll() {
+      renderGlobalStatus();
+      renderViewer();
+      renderAdmin();
+      renderOBS();
+    }
+
+    // Initial starten
+    renderAll();
+  </script>
+</body>
+</html>
